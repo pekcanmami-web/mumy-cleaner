@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Derleme çıktıları
+build/
+dist/
+*.spec
+
+# Uygulamanın ürettiği dosyalar
+yedekler/
+*.log
+*.reg
+
+# Editör
+.idea/
+.vscode/
