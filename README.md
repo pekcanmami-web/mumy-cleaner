@@ -5,6 +5,14 @@ Windows için program kalıntısı temizleyici. Kaldırdığınız programların
 
 > **Önemli:** Bu araç dosya ve kayıt defteri siler. Silmeden önce listeyi mutlaka kontrol edin. Kullanımdan doğan her türlü sorumluluk size aittir (bkz. [Sorumluluk reddi](#sorumluluk-reddi)).
 
+## İndir
+
+[Releases sayfasından son sürümü](https://github.com/pekcanmami-web/mumy-cleaner/releases/latest) indirin: `MumyCleaner.exe`. Kurulum gerektirmez, çift tıklayınca açılır.
+
+- Exe imzasızdır. Windows SmartScreen uyarı verirse **Ek bilgi → Yine de çalıştır** deyin.
+- HKLM (tüm kullanıcılar) kayıt defteri işlemleri için exe'ye sağ tıklayıp **Yönetici olarak çalıştır** deyin.
+- Kaynak koddan çalıştırmak isterseniz aşağıdaki [Kurulum](#kurulum) bölümüne bakın.
+
 ## Özellikler
 
 - **Yüklü programlar:** Kayıt defterinden kurulu programların listesi (güncellemeler ve sistem bileşenleri gizlenir). Ad veya yayıncıya göre arama.
