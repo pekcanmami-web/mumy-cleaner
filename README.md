@@ -8,7 +8,7 @@ Windows için program kalıntısı temizleyici. Kaldırdığınız programların
 ## Özellikler
 
 - **Yüklü programlar:** Kayıt defterinden kurulu programların listesi (güncellemeler ve sistem bileşenleri gizlenir). Ad veya yayıncıya göre arama.
-- **Kalıntıları tara:** Seçili programa ait klasör ve kayıt defteri anahtarlarını bulur.
+- **Kalıntıları tara:** Kaldırılmış programa ait klasör ve kayıt defteri anahtarlarını bulur. Program hâlâ kuruluysa taramayı yapmaz ve uyarır (kurulum klasörü ve anahtarları kalıntı değil, programın kendisidir).
 - **Önbelleği boşalt:** Yalnızca programın önbellek klasörlerini (`Cache`, `GPUCache`, `Code Cache`, `Temp`...) temizler. Ayarlarınıza ve verilerinize dokunmaz.
 - **Zorla kaldır:** Programın kendi kaldırıcısını çalıştırır, kurulum klasörünü siler, ardından kalan kalıntıları **listeler** (otomatik silmez).
 - **Tüm sistemi tara:** Hiçbir kurulu programa ait görünmeyen klasör ve anahtarları arar. Tahmine dayanır, sonuçlar elle kontrol edilmelidir.
@@ -24,6 +24,7 @@ Windows için program kalıntısı temizleyici. Kaldırdığınız programların
 | Kayıt defteri yedeği | Her anahtar silinmeden önce `.reg` dosyasına aktarılır. **Yedek alınamazsa anahtar silinmez.** Geri almak için `.reg` dosyasına çift tıklamanız yeterli. |
 | İşlem günlüğü | Yapılan her işlem yedek klasöründeki `islem.log` dosyasına yazılır. |
 | Korumalı yollar | Windows, Program Files kökü, kullanıcı klasörü, Masaüstü/Belgeler, `AppData\Local\Packages`, `Microsoft\Windows`, `Credentials` gibi yerler ve `SOFTWARE\Microsoft`, `Classes`, `Policies` gibi kayıt defteri anahtarları hiçbir koşulda silinmez. Sembolik bağlantılar ve junction'lar atlanır. |
+| Kurulu program koruması | Program kayıt defterinde hâlâ kurulu görünüyorsa kalıntı taraması hiçbir şey listelemez. Liste eskimiş olsa bile kayıt defteri her taramada yeniden okunur. |
 | Dar eşleşme | Genel kelimeler (`Code`, `Studio`, `Visual`...) tek başına eşleşme sayılmaz. Başka bir kurulu programın da kullandığı klasör (ör. Chrome kaldırılırken `Google`, Drive kuruluysa) atlanır. |
 | Geri yükleme noktası | Kayıt defteri silmeden önce (yönetici olarak çalışıyorsanız) Windows geri yükleme noktası oluşturmayı önerir. |
 
@@ -49,8 +50,8 @@ pyinstaller --noconsole --onefile --name MumyCleaner main.py
 
 ## Kullanım
 
-1. **Yüklü Programlar** sekmesinde programı seçin.
-2. **Kalıntıları Tara** ile bulunanları listeleyin. Klasör satırına çift tıklayınca Gezgin'de açılır, kayıt defteri satırına çift tıklayınca yolu panoya kopyalanır.
+1. Programı önce kaldırın (kendi kaldırıcısıyla ya da **Zorla Kaldır** ile). Kurulu programlar için kalıntı taraması yapılmaz.
+2. **Yüklü Programlar** sekmesinde programı seçin (kaldırdıysanız listeyi yenilemeden seçip) ve **Kalıntıları Tara** ile bulunanları listeleyin. Klasör satırına çift tıklayınca Gezgin'de açılır, kayıt defteri satırına çift tıklayınca yolu panoya kopyalanır.
 3. Silinmesini istediklerinizin **Seç** kutusunu işaretleyin ve **Seçilen Kalıntıları Sil**'e basın.
 4. Bir şey yanlış giderse: dosyaları Geri Dönüşüm Kutusu'ndan geri yükleyin, kayıt defteri anahtarları için yedek klasöründeki `.reg` dosyasına çift tıklayın.
 

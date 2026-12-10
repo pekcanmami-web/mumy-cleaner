@@ -46,6 +46,11 @@ class ScannerTests(unittest.TestCase):
         add_program("HKLM", "kb", "Güncelleme KB123", "Microsoft", ParentKeyName="Windows")
         add_program("HKLM", "sys", "Gizli Bileşen", "X", SystemComponent=1)
 
+    @staticmethod
+    def uninstall_entry(root, key):
+        """Programın Uninstall girdisini siler (programı kaldırmış gibi)."""
+        fake_winreg._store.pop((root, f"{UNINSTALL}\\{key}".lower()), None)
+
     def mkdir(self, base, name):
         path = os.path.join(base, name)
         os.makedirs(path, exist_ok=True)
@@ -64,6 +69,7 @@ class ScannerTests(unittest.TestCase):
 
         programs = scanner.ProgramScanner().get_installed_programs()
         chrome = next(p for p in programs if p["name"] == "Google Chrome")
+        self.uninstall_entry("HKLM", "chrome")  # Chrome kaldırıldı, Drive kurulu kaldı
         remnants = scanner.RemnantScanner(chrome, all_programs=programs).scan_all()
         paths = [r["path"] for r in remnants]
 
@@ -73,10 +79,42 @@ class ScannerTests(unittest.TestCase):
         self.assertNotIn("HKCU\\SOFTWARE\\Google", paths)
         self.assertNotIn(os.path.join(self.local, "Discord"), paths)
 
+    def test_installed_program_is_not_scanned(self):
+        # Kurulu programın klasörü ve anahtarı kalıntı sayılmamalı (VLC olayı)
+        pf = os.path.join(self.tmp, "Program Files")
+        vlc_dir = self.mkdir(pf, "VideoLAN")
+        self.mkdir(self.local, "vlc")
+        fake_winreg.add_key("HKLM", "SOFTWARE\\VideoLAN")
+        fake_winreg.add_key("HKCU", "SOFTWARE\\VideoLAN")
+        fake_winreg.add_key("HKLM", f"{UNINSTALL}\\VLC", {
+            "DisplayName": "VLC media player", "Publisher": "VideoLAN",
+            "DisplayVersion": "3.0.20", "UninstallString": "x.exe"})
+        with mock.patch.dict(os.environ, {"PROGRAMFILES": pf}):
+            programs = scanner.ProgramScanner().get_installed_programs()
+            vlc = next(p for p in programs if p["name"] == "VLC media player")
+            rs = scanner.RemnantScanner(vlc, all_programs=programs)
+            self.assertEqual(rs.scan_all(), [])
+            self.assertTrue(rs.still_installed)
+        self.assertTrue(os.path.isdir(vlc_dir))
+
+    def test_removed_program_is_scanned(self):
+        # Aynı program kaldırıldıktan sonra (Uninstall girdisi yok) kalıntılar listelenir
+        pf = os.path.join(self.tmp, "Program Files")
+        vlc_dir = self.mkdir(pf, "VideoLAN")
+        fake_winreg.add_key("HKCU", "SOFTWARE\\VideoLAN")
+        vlc = {"name": "VLC media player", "version": "3.0.20", "publisher": "VideoLAN"}
+        with mock.patch.dict(os.environ, {"PROGRAMFILES": pf}):
+            rs = scanner.RemnantScanner(vlc, all_programs=[])
+            paths = [r["path"] for r in rs.scan_all()]
+            self.assertFalse(rs.still_installed)
+        self.assertIn(vlc_dir, paths)
+        self.assertIn("HKCU\\SOFTWARE\\VideoLAN", paths)
+
     def test_nothing_is_preselected(self):
         self.mkdir(self.local, "Chrome")
         programs = scanner.ProgramScanner().get_installed_programs()
         chrome = next(p for p in programs if p["name"] == "Google Chrome")
+        self.uninstall_entry("HKLM", "chrome")
         remnants = scanner.RemnantScanner(chrome, all_programs=programs).scan_all()
         self.assertTrue(remnants)
         self.assertFalse(any(r["selected"] for r in remnants))

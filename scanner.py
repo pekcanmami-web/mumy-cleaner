@@ -146,6 +146,8 @@ class RemnantScanner:
         self.all_programs = all_programs
         self.progress_callback = progress_callback
         self.remnants = []
+        # scan_all() programın hâlâ kurulu olduğunu görürse True olur ve hiçbir şey listelemez.
+        self.still_installed = False
 
     def set_progress_callback(self, callback):
         self.progress_callback = callback
@@ -236,10 +238,31 @@ class RemnantScanner:
     def _matcher(self):
         return ProgramMatcher(self.program, self._other_programs())
 
-    def scan_all(self):
-        """Seçili programın klasör ve kayıt defteri kalıntıları."""
-        self.remnants = []
+    def is_program_installed(self):
+        """Seçili program kayıt defterinde (Uninstall) hâlâ görünüyor mu?
+
+        Önbelleğe güvenmez, her seferinde kayıt defterini yeniden okur: liste
+        eski kalmış olabilir (program başka bir yerden kaldırılmış olabilir)."""
         if not self.program:
+            return False
+        name = (self.program.get("name") or "").strip().lower()
+        if not name:
+            return False
+        return any((p.get("name") or "").strip().lower() == name
+                   for p in ProgramScanner().get_installed_programs())
+
+    def scan_all(self):
+        """Seçili programın klasör ve kayıt defteri kalıntıları.
+
+        Program hâlâ kuruluysa hiçbir şey listelemez: kurulum klasörü ve kayıt
+        defteri anahtarları o zaman kalıntı değil, programın kendisidir.
+        Bu durumda still_installed = True olur."""
+        self.remnants = []
+        self.still_installed = False
+        if not self.program:
+            return self.remnants
+        if self.is_program_installed():
+            self.still_installed = True
             return self.remnants
 
         matcher = self._matcher()

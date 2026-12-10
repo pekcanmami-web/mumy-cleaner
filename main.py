@@ -395,10 +395,25 @@ class App(ctk.CTk):
 
         def work():
             scanner = RemnantScanner(program, all_programs=self.programs, progress_callback=self._progress_cb)
-            return scanner.scan_all()
+            remnants = scanner.scan_all()
+            return remnants, scanner.still_installed
 
-        self.run_bg(f"{program.get('name')} için kalıntılar taranıyor...", work,
-                    lambda remnants: self.set_remnants(remnants))
+        def done(result):
+            remnants, still_installed = result
+            if still_installed:
+                messagebox.showwarning(
+                    "Program hâlâ kurulu",
+                    f"{program.get('name')} şu anda kurulu görünüyor.\n\n"
+                    "Kalıntı taraması yalnızca kaldırılmış programlar içindir. Kurulu bir programın "
+                    "klasörü ve kayıt defteri anahtarları kalıntı değil, programın kendisidir; "
+                    "silinirse program bozulur.\n\n"
+                    "Önce programı kaldırın (kendi kaldırıcısıyla ya da \"Zorla Kaldır\" ile), "
+                    "sonra kalıntıları tarayın. Yalnızca önbelleği temizlemek için "
+                    "\"Önbelleği Boşalt\" düğmesini kullanabilirsiniz.")
+                return
+            self.set_remnants(remnants)
+
+        self.run_bg(f"{program.get('name')} için kalıntılar taranıyor...", work, done)
 
     def scan_system_wide(self):
         if not messagebox.askokcancel(
@@ -622,9 +637,13 @@ class App(ctk.CTk):
             summary = f"{name} için kaldırma işlemi bitti.\n{note}\n\n"
             summary += ("Program hâlâ kurulu programlar listesinde görünüyor." if still
                         else "Program listeden kalktı.")
-            summary += f"\n\n{len(remnants)} olası kalıntı bulundu; kontrol edip seçerek silebilirsiniz."
+            if still:
+                summary += "\n\nProgram kurulu göründüğü için kalıntı taraması yapılmadı."
+            else:
+                summary += f"\n\n{len(remnants)} olası kalıntı bulundu; kontrol edip seçerek silebilirsiniz."
             messagebox.showinfo("Kaldırma Sonucu", summary)
-            self.set_remnants_quiet(remnants)
+            if not still:
+                self.set_remnants_quiet(remnants)
 
         self.run_bg(f"{name} kaldırılıyor...", work, done)
 
