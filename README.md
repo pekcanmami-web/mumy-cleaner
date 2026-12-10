@@ -1,4 +1,4 @@
-f# Mumy Cleaner
+# Mumy Cleaner
 
 ![Mumy Cleaner ekran görüntüsü](docs/screenshot.png)
 Windows için program kalıntısı temizleyici. Kaldırdığınız programların geride bıraktığı klasörleri (AppData, ProgramData, Program Files) ve kayıt defteri anahtarlarını bulur, **siz seçip onaylayınca** temizler. Python ve [customtkinter](https://github.com/TomSchimansky/CustomTkinter) ile yazıldı.
@@ -35,7 +35,7 @@ Yedek ve günlük klasörü: `%LOCALAPPDATA%\MumyCleaner\yedekler\<tarih-saat>\`
 Gereksinimler: Windows 10/11, Python 3.10 veya üzeri.
 
 ```bash
-git clone https://github.com/https://github.com/pekcanmami-web/mumy-cleaner.git
+git clone https://github.com/pekcanmami-web/mumy-cleaner.git
 cd mumy-cleaner
 pip install -r requirements.txt
 python main.py
